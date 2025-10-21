@@ -1,7 +1,5 @@
 @file:Suppress("unused")
-
 package ru.otus.homework.network
-
 import ru.otus.homework.Shape
 import java.lang.IllegalArgumentException
 import java.time.LocalDateTime
@@ -15,9 +13,9 @@ sealed class ApiException(message: String) : Throwable(message) {
     data object UnknownException: ApiException("Unknown exception")
 }
 
-class ErrorLogger<E : Throwable> {
 
-    val errors = mutableListOf<Pair<LocalDateTime, E>>()
+class ErrorLogger<in E : Throwable> {
+    val errors = mutableListOf<Pair<LocalDateTime, Throwable>>()
 
     fun log(response: NetworkResponse<*, E>) {
         if (response is Failure) {
@@ -38,7 +36,6 @@ fun processThrowables(logger: ErrorLogger<Throwable>) {
     logger.log(Success(Shape()))
     Thread.sleep(100)
     logger.log(Failure(IllegalArgumentException("Something unexpected")))
-
     logger.dumpLog()
 }
 
@@ -48,17 +45,13 @@ fun processApiErrors(apiExceptionLogger: ErrorLogger<ApiException>) {
     apiExceptionLogger.log(Success(Shape()))
     Thread.sleep(100)
     apiExceptionLogger.log(Failure(ApiException.NetworkException))
-
     apiExceptionLogger.dumpLog()
 }
 
 fun main() {
     val logger = ErrorLogger<Throwable>()
-
     println("Processing Throwable:")
     processThrowables(logger)
-
     println("Processing Api:")
     processApiErrors(logger)
 }
-
