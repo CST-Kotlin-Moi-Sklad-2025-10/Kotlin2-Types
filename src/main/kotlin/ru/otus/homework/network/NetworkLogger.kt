@@ -15,9 +15,9 @@ sealed class ApiException(message: String) : Throwable(message) {
     data object UnknownException: ApiException("Unknown exception")
 }
 
-class ErrorLogger<E : Throwable> {
+class ErrorLogger<in E : Throwable> {
 
-    val errors = mutableListOf<Pair<LocalDateTime, E>>()
+    val errors = mutableListOf<Pair<LocalDateTime, Throwable>>()
 
     fun log(response: NetworkResponse<*, E>) {
         if (response is Failure) {
@@ -29,6 +29,11 @@ class ErrorLogger<E : Throwable> {
         errors.forEach { (date, error) ->
             println("Error at $date: ${error.message}")
         }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun dump(): List<Pair<LocalDateTime, @UnsafeVariance E>> {
+        return errors as List<Pair<LocalDateTime, E>>
     }
 }
 
@@ -60,5 +65,8 @@ fun main() {
 
     println("Processing Api:")
     processApiErrors(logger)
+
+    println("Error List:")
+    println(logger.dump())
 }
 
