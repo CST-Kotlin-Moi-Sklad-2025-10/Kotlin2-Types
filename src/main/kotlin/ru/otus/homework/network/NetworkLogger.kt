@@ -15,9 +15,9 @@ sealed class ApiException(message: String) : Throwable(message) {
     data object UnknownException: ApiException("Unknown exception")
 }
 
-class ErrorLogger<E : Throwable> {
+class ErrorLogger<in E : Throwable> {
 
-    val errors = mutableListOf<Pair<LocalDateTime, E>>()
+    val errors = mutableListOf<Pair<LocalDateTime, Throwable>>()
 
     fun log(response: NetworkResponse<*, E>) {
         if (response is Failure) {
@@ -30,6 +30,8 @@ class ErrorLogger<E : Throwable> {
             println("Error at $date: ${error.message}")
         }
     }
+
+    fun dump(): List<Pair<LocalDateTime, Throwable>> = errors;
 }
 
 fun processThrowables(logger: ErrorLogger<Throwable>) {
@@ -48,6 +50,10 @@ fun processApiErrors(apiExceptionLogger: ErrorLogger<ApiException>) {
     apiExceptionLogger.log(Success(Shape()))
     Thread.sleep(100)
     apiExceptionLogger.log(Failure(ApiException.NetworkException))
+    Thread.sleep(100)
+    apiExceptionLogger.log(Failure(ApiException.UnknownException))
+    Thread.sleep(100)
+    apiExceptionLogger.log(Failure(ApiException.NotAuthorized))
 
     apiExceptionLogger.dumpLog()
 }
@@ -60,5 +66,7 @@ fun main() {
 
     println("Processing Api:")
     processApiErrors(logger)
+
+    println("Raw errors list: " + logger.dump())
 }
 
